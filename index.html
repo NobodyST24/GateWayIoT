@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a4d8c">
+<title>ỨNG DỤNG CÔNG NGHỆ IOT ĐIỀU KHIỂN, GIÁM SÁT VÀ CHẨN ĐOÁN LỖI ĐỘNG CƠ ĐIỆN KHÔNG ĐỒNG BỘ
+</title>
+<meta name="description" content="Khóa luận tốt nghiệp: Hệ thống giám sát và điều khiển động cơ không đồng bộ 3 pha qua biến tần ứng dụng Industrial IoT (STM32, W5500, RS-485, Raspberry Pi 4, FastAPI, MariaDB, Tailscale).">
+<meta property="og:title" content="Industrial IoT – Giám sát &amp; Điều khiển Động cơ 3 pha">
+<meta property="og:description" content="Board Gateway STM32, Board đo rung ADXL345, Edge Server Raspberry Pi 4, FastAPI, MariaDB &amp; Tailscale.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a4d8c'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4" defer></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
+<style>
+:root{
+  --p:#0a4d8c;--pd:#062f5a;--a:#00a8e8;--as:#e8f6fc;
+  --t:#1e293b;--tl:#64748b;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;
+  --s:0 4px 24px rgba(10,77,140,.09);--radius:16px;
+}
+[data-theme="dark"]{
+  --p:#3b9eff;--pd:#0c1929;--a:#38bdf8;--as:#0f2744;
+  --t:#e2e8f0;--tl:#94a3b8;--bg:#0b1220;--card:#111827;--border:#1e293b;
+  --s:0 4px 24px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  background:var(--bg);color:var(--t);line-height:1.65;
+  transition:background .3s,color .3s;overflow-x:hidden;
+}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.86em;background:var(--as);color:var(--p);
+  padding:.1rem .38rem;border-radius:6px;word-break:break-word;
+}
+/* Navbar */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);transition:background .3s;
+}
+[data-theme="dark"] .navbar{background:rgba(11,18,32,.92)}
+.nav-inner{
+  max-width:1200px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;padding:.7rem 1.4rem;gap:.8rem;
+}
+.nav-brand{
+  display:flex;align-items:center;gap:.65rem;text-decoration:none;
+  color:var(--t);min-width:0;flex:1 1 auto;
+}
+.nav-brand img{
+  width:40px;height:40px;border-radius:50%;border:2px solid var(--p);
+  object-fit:cover;background:#fff;flex-shrink:0;
+}
+.nav-brand span{
+  font-weight:700;font-size:.92rem;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.nav-links{display:flex;gap:.2rem;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{
+  text-decoration:none;color:var(--tl);font-size:.84rem;font-weight:500;
+  padding:.4rem .72rem;border-radius:8px;transition:.2s;white-space:nowrap;
+}
+.nav-links a:hover,.nav-links a.active{background:var(--as);color:var(--p)}
+.nav-actions{display:flex;align-items:center;gap:.45rem;flex-shrink:0}
+.theme-btn,.menu-btn{
+  width:38px;height:38px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card);cursor:pointer;font-size:1.05rem;
+  display:flex;align-items:center;justify-content:center;color:var(--t);
+}
+.menu-btn{display:none}
+
+/* Hero */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#062f5a 0%,#0a4d8c 50%,#0e7490 100%);
+  color:#fff;padding:6rem 1.5rem 4rem;
+}
+.hero-bg{
+  position:absolute;inset:0;opacity:.18;
+  background-image:radial-gradient(circle at 20% 50%,#00a8e8 0%,transparent 40%),
+                   radial-gradient(circle at 80% 20%,#38bdf8 0%,transparent 35%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.hero-content{position:relative;z-index:2;max-width:900px;text-align:center}
+.hero-badge{
+  display:inline-block;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.25);padding:.4rem 1.15rem;
+  border-radius:50px;font-size:.86rem;margin-bottom:1.3rem;
+}
+.hero h1{
+  font-size:clamp(1.55rem,4vw,2.7rem);font-weight:800;line-height:1.25;
+  margin-bottom:1rem;text-shadow:0 2px 16px rgba(0,0,0,.2);
+}
+.hero-sub{
+  font-size:clamp(.95rem,1.9vw,1.1rem);opacity:.92;
+  max-width:680px;margin:0 auto 2rem;font-weight:300;
+}
+.hero-btns{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;padding:.78rem 1.45rem;
+  border-radius:12px;font-weight:600;font-size:.93rem;text-decoration:none;
+  transition:.25s;border:none;cursor:pointer;font-family:inherit;
+}
+.btn-primary{background:#fff;color:#062f5a}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.btn-outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn-outline:hover{background:rgba(255,255,255,.12)}
+.hero-stats{display:flex;gap:2.2rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-size:2.05rem;font-weight:800;display:block}
+.stat-label{font-size:.82rem;opacity:.82}
+.scroll-hint{
+  position:absolute;bottom:1.3rem;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.58);font-size:.8rem;animation:bn 2s infinite;
+}
+@keyframes bn{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+
+/* Sections & Cards */
+.container{max-width:1140px;margin:0 auto;padding:0 1.25rem}
+section{padding:4rem 0;scroll-margin-top:68px}
+.sec-alt{background:var(--card)}
+.sec-head{text-align:center;margin-bottom:2.2rem}
+.sec-head .tag{
+  display:inline-block;background:var(--as);color:var(--p);
+  padding:.28rem .85rem;border-radius:50px;font-size:.77rem;
+  font-weight:700;margin-bottom:.6rem;letter-spacing:.03em;
+}
+.sec-head h2{font-size:clamp(1.38rem,2.8vw,1.9rem);font-weight:800;margin-bottom:.4rem}
+.sec-head p{color:var(--tl);max-width:620px;margin:0 auto;font-size:.94rem}
+.card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--s);
+  border:1px solid var(--border);overflow:hidden;
+  transition:transform .25s,box-shadow .25s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(10,77,140,.13)}
+
+/* Intro */
+.intro-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.4rem}
+.intro-text{padding:1.7rem}
+.intro-text p{margin-bottom:.9rem;color:var(--tl);font-size:.95rem}
+.intro-text strong{color:var(--t)}
+.hl{
+  background:var(--as);border-left:4px solid var(--a);
+  padding:.95rem 1.15rem;border-radius:0 10px 10px 0;
+  margin-top:.8rem;font-size:.9rem;color:var(--t);
+}
+.qr-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.8rem;padding:1.5rem;background:linear-gradient(160deg,#062f5a,#1a6bb5);
+  color:#fff;text-align:center;
+}
+.qr-card img{
+  width:min(300px,100%);height:auto;aspect-ratio:1/1;
+  border-radius:14px;background:#fff;padding:12px;
+  object-fit:contain;
+}
+.qr-fallback{
+  width:min(300px,100%);height:auto;aspect-ratio:1/1;
+  border-radius:14px;border:2px dashed rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;padding:1rem;
+  font-size:.86rem;background:rgba(255,255,255,.1);
+}
+
+
+/* Hardware */
+.hw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.4rem}
+.hw-card{padding:1.6rem}
+.hw-badge{
+  display:inline-block;background:var(--as);color:var(--p);
+  font-size:.78rem;font-weight:700;padding:.25rem .7rem;
+  border-radius:6px;margin-bottom:.6rem;
+}
+.hw-card h3{font-size:1.12rem;margin-bottom:.8rem}
+.hw-list{padding-left:1.1rem;color:var(--tl);font-size:.9rem}
+.hw-list li{margin-bottom:.5rem}
+.hw-list strong{color:var(--t)}
+
+/* Architecture SVG */
+.arch-wrap{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--s);
+  padding:1.2rem;overflow-x:auto;margin-bottom:.6rem;
+}
+.arch-scroll-hint{
+  display:none;text-align:center;font-size:.78rem;
+  color:var(--tl);margin-bottom:1.4rem;
+}
+.iot-svg{width:100%;min-width:860px;height:auto;display:block}
+.node rect{stroke-width:2.5;rx:16;transition:.25s}
+.node text{
+  text-anchor:middle;font-family:'Be Vietnam Pro',sans-serif;
+  font-weight:700;font-size:15px;fill:#0f172a;
+}
+.node .sub{font-size:11.5px;font-weight:500;fill:#475569}
+.n-vfd rect{fill:#fef3c7;stroke:#f59e0b}
+.n-gw rect{fill:#dbeafe;stroke:#2563eb}
+.n-sub rect{fill:#dcfce7;stroke:#16a34a}
+.n-pi rect{fill:#e0f2fe;stroke:#0284c7}
+.n-db rect{fill:#ede9fe;stroke:#7c3aed}
+.n-ts rect{fill:#fce7f3;stroke:#db2777}
+.n-web rect{fill:#f1f5f9;stroke:#475569}
+.n-sec rect{fill:#fee2e2;stroke:#dc2626}
+[data-theme="dark"] .node text{fill:#f8fafc}
+[data-theme="dark"] .node .sub{fill:#cbd5e1}
+[data-theme="dark"] .n-vfd rect{fill:#451a03;stroke:#fbbf24}
+[data-theme="dark"] .n-gw rect{fill:#1e3a5f;stroke:#60a5fa}
+[data-theme="dark"] .n-sub rect{fill:#052e16;stroke:#4ade80}
+[data-theme="dark"] .n-pi rect{fill:#0c4a6e;stroke:#38bdf8}
+[data-theme="dark"] .n-db rect{fill:#2e1065;stroke:#a78bfa}
+[data-theme="dark"] .n-ts rect{fill:#500724;stroke:#f472b6}
+[data-theme="dark"] .n-web rect{fill:#1e293b;stroke:#94a3b8}
+[data-theme="dark"] .n-sec rect{fill:#450a0a;stroke:#f87171}
+.svg-line{
+  fill:none;stroke:#0284c7;stroke-width:2.5;stroke-dasharray:8 5;
+  animation:flow 1.4s linear infinite;
+}
+[data-theme="dark"] .svg-line{stroke:#38bdf8}
+.svg-arrow-fill{fill:#0284c7}
+[data-theme="dark"] .svg-arrow-fill{fill:#38bdf8}
+.svg-label{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:11px;
+  font-weight:600;fill:var(--tl);text-anchor:middle;
+}
+.n-mfm rect{fill:#ffedd5;stroke:#ea580c}
+.n-pt100 rect{fill:#ccfbf1;stroke:#0d9488}
+.n-ana rect{fill:#e0e7ff;stroke:#4f46e5}
+[data-theme="dark"] .n-mfm rect{fill:#431407;stroke:#fb923c}
+[data-theme="dark"] .n-pt100 rect{fill:#042f2e;stroke:#2dd4bf}
+[data-theme="dark"] .n-ana rect{fill:#1e1b4b;stroke:#818cf8}
+
+.svg-bus{stroke:#d97706;stroke-width:4;stroke-linecap:round}
+.svg-bus-tap{fill:none;stroke:#d97706;stroke-width:2.2}
+.svg-bus-arrow{fill:#d97706}
+.bus-dot{fill:#d97706}
+.bus-pill{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.bus-pill-text{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:11px;
+  font-weight:700;fill:#92400e;text-anchor:middle;
+}
+
+.svg-ana-line{fill:none;stroke:#0d9488;stroke-width:2.6}
+.svg-ana-arrow{fill:#0d9488}
+.svg-iso-bar{stroke:#4f46e5;stroke-width:2;stroke-dasharray:4 3}
+.svg-label-sm{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:10px;
+  font-weight:600;fill:var(--tl);text-anchor:middle;
+}
+.ta-start{text-anchor:start}
+
+[data-theme="dark"] .svg-bus{stroke:#fbbf24}
+[data-theme="dark"] .svg-bus-tap{stroke:#fbbf24}
+[data-theme="dark"] .svg-bus-arrow,[data-theme="dark"] .bus-dot{fill:#fbbf24}
+[data-theme="dark"] .bus-pill{fill:#451a03;stroke:#fbbf24}
+[data-theme="dark"] .bus-pill-text{fill:#fde68a}
+[data-theme="dark"] .svg-ana-line{stroke:#2dd4bf}
+[data-theme="dark"] .svg-ana-arrow{fill:#2dd4bf}
+[data-theme="dark"] .svg-iso-bar{stroke:#818cf8}
+
+@keyframes flow{from{stroke-dashoffset:13}to{stroke-dashoffset:0}}
+.n-mfm rect{fill:#ffedd5;stroke:#ea580c}
+[data-theme="dark"] .n-mfm rect{fill:#431407;stroke:#fb923c}
+
+.svg-bus{stroke:#d97706;stroke-width:4;stroke-linecap:round}
+.svg-bus-tap{fill:none;stroke:#d97706;stroke-width:2.2}
+.svg-bus-arrow{fill:#d97706}
+.bus-dot{fill:#d97706}
+.bus-pill{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.bus-pill-text{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:11px;
+  font-weight:700;fill:#92400e;text-anchor:middle;
+}
+.svg-label-sm{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:10px;
+  font-weight:600;fill:var(--tl);text-anchor:middle;
+}
+[data-theme="dark"] .svg-bus{stroke:#fbbf24}
+[data-theme="dark"] .svg-bus-tap{stroke:#fbbf24}
+[data-theme="dark"] .svg-bus-arrow,[data-theme="dark"] .bus-dot{fill:#fbbf24}
+[data-theme="dark"] .bus-pill{fill:#451a03;stroke:#fbbf24}
+[data-theme="dark"] .bus-pill-text{fill:#fde68a}
+
+.obj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.1rem;margin-top:1.4rem}
+.obj{padding:1.3rem;display:flex;gap:.85rem;align-items:flex-start}
+.obj-icon{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg,var(--p),var(--a));color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;
+}
+.obj h4{font-size:.96rem;margin-bottom:.25rem}
+.obj p{font-size:.86rem;color:var(--tl)}
+
+/* Gallery — caption below image so UI/chart axes are never covered */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.15rem}
+.gal-item{
+  border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  border:1px solid var(--border);background:var(--card);box-shadow:var(--s);
+  display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;
+}
+.gal-item:hover,.gal-item:focus-visible{
+  transform:translateY(-3px);box-shadow:0 12px 28px rgba(10,77,140,.14);outline:2px solid var(--a);outline-offset:2px;
+}
+.gal-media{
+  position:relative;aspect-ratio:16/10;width:100%;
+  background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.gal-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s;display:block}
+.gal-item.contain .gal-media img{object-fit:contain;padding:.35rem}
+.gal-item:hover .gal-media img{transform:scale(1.03)}
+.gal-cap{
+  padding:.72rem .95rem;font-size:.86rem;font-weight:600;color:var(--t);
+  border-top:1px solid var(--border);background:var(--card);
+}
+.gal-missing{
+  padding:1rem;text-align:center;color:var(--tl);font-size:.82rem;
+  border:1px dashed var(--border);border-radius:10px;margin:.6rem;
+}
+
+/* Lightbox */
+.lightbox{
+  display:none;position:fixed;inset:0;z-index:2000;
+  background:rgba(0,0,0,.92);align-items:center;justify-content:center;
+  flex-direction:column;gap:.85rem;padding:1.5rem;
+}
+.lightbox.active{display:flex}
+.lightbox img{max-width:94%;max-height:82vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff}
+.lightbox-cap{color:#e2e8f0;font-size:.95rem;font-weight:500;text-align:center;max-width:720px}
+.lightbox-close{
+  position:absolute;top:1rem;right:1.2rem;width:42px;height:42px;
+  border-radius:50%;background:rgba(255,255,255,.16);border:none;
+  color:#fff;font-size:1.5rem;cursor:pointer;line-height:1;
+}
+
+/* Results & KPIs */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1.1rem;margin-bottom:1.8rem}
+.kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.4rem;text-align:center;box-shadow:var(--s);border-top:4px solid var(--a);
+}
+.kpi .val{font-size:1.95rem;font-weight:800;color:var(--p);line-height:1.15;margin-bottom:.3rem}
+.kpi .lbl{font-weight:700;font-size:.9rem;margin-bottom:.2rem}
+.kpi .sub{font-size:.8rem;color:var(--tl)}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1.1rem}
+.result{padding:1.4rem;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)}
+.result h4{font-size:.98rem;margin-bottom:.4rem}
+.result p{font-size:.88rem;color:var(--tl)}
+.result strong{color:var(--t)}
+
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:2rem}
+.chart-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--s);padding:1.3rem 1.4rem;display:flex;flex-direction:column;min-width:0;
+}
+.chart-card.full{grid-column:1/-1}
+.chart-head{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:.8rem;flex-wrap:wrap;margin-bottom:.9rem;
+}
+.chart-head h4{font-size:1rem;margin-bottom:.15rem}
+.chart-head p{font-size:.82rem;color:var(--tl)}
+.chart-box{position:relative;height:260px;width:100%}
+.chart-box.tall{height:310px}
+.chart-box.recovery{height:210px}
+.chart-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.chart-btn,.chart-select{
+  font-family:inherit;font-size:.82rem;font-weight:600;
+  padding:.42rem .78rem;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);color:var(--t);cursor:pointer;transition:.2s;
+}
+.chart-btn.primary{background:var(--p);color:#fff;border-color:var(--p)}
+.chart-btn:disabled,.chart-select:disabled{opacity:.45;cursor:not-allowed}
+.chart-status{font-size:.8rem;color:var(--tl);margin-top:.65rem;line-height:1.5}
+.chart-note{font-size:.8rem;color:var(--tl);margin-top:auto;padding-top:.7rem;line-height:1.55}
+.chart-empty{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:1.2rem;color:var(--tl);font-size:.88rem;
+  border:1px dashed var(--border);border-radius:10px;background:var(--bg);
+}
+.recovery-steps{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;
+  margin-top:.75rem;font-size:.76rem;text-align:center;
+}
+.rec-step{
+  padding:.45rem .35rem;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);color:var(--tl);line-height:1.35;
+}
+.rec-step strong{display:block;color:var(--t);font-size:.8rem}
+
+/* Table */
+.table-wrap{overflow-x:auto;margin-top:2rem}
+table{
+  width:100%;min-width:560px;border-collapse:collapse;background:var(--card);
+  border-radius:var(--radius);overflow:hidden;box-shadow:var(--s);
+  border:1px solid var(--border);
+}
+th,td{padding:.85rem 1.1rem;text-align:left;border-bottom:1px solid var(--border);font-size:.9rem}
+th{background:var(--p);color:#fff;font-weight:600;width:32%}
+[data-theme="dark"] th{background:#1e3a5f}
+tr:nth-child(even) td{background:var(--as)}
+
+/* Team */
+.team-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:1.2rem;max-width:780px;margin:0 auto;
+}
+.team-card{
+  text-align:center;padding:1.7rem 1.2rem;background:var(--card);
+  border-radius:var(--radius);border:1px solid var(--border);transition:.25s;
+}
+.team-card:hover{transform:translateY(-3px);border-color:var(--a)}
+.avatar{
+  width:84px;height:84px;border-radius:50%;
+  background:linear-gradient(135deg,var(--p),var(--a));color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.55rem;font-weight:700;margin:0 auto .9rem;
+  overflow:hidden;border:3px solid var(--as);
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.team-card h4{font-size:1.02rem;margin-bottom:.2rem}
+.team-card .role{font-size:.84rem;color:var(--a);font-weight:600;margin-bottom:.3rem}
+.team-card p{font-size:.84rem;color:var(--tl)}
+
+/* Safety Warning */
+.warning{
+  background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius);
+  padding:1.25rem 1.4rem;display:flex;gap:1rem;align-items:flex-start;
+}
+[data-theme="dark"] .warning{background:#1c1508;border-color:#92400e}
+.warning h4{color:#92400e;margin-bottom:.3rem}
+[data-theme="dark"] .warning h4{color:#fbbf24}
+.warning ul{margin-left:1.1rem;color:#78350f;font-size:.9rem}
+[data-theme="dark"] .warning ul{color:#fde68a}
+
+/* Footer */
+footer{background:var(--pd);color:#fff;padding:2.6rem 1.4rem;text-align:center}
+footer h3{font-size:1.08rem;margin-bottom:.35rem}
+footer p{opacity:.82;font-size:.88rem;margin-bottom:.25rem}
+footer .copy{margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15);font-size:.8rem;opacity:.62}
+
+/* Responsive — placed at the end so overrides always win */
+@media(max-width:900px){
+  .charts-grid{grid-template-columns:1fr}
+  .arch-scroll-hint{display:block}
+}
+@media(max-width:768px){
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--card);flex-direction:column;padding:.8rem 1.2rem;
+    border-bottom:1px solid var(--border);box-shadow:0 8px 20px rgba(0,0,0,.08);
+  }
+  .nav-links.open{display:flex}
+  .menu-btn{display:flex}
+  .nav-brand span{font-size:.82rem}
+  .intro-grid{grid-template-columns:1fr}
+  .recovery-steps{grid-template-columns:1fr}
+  .chart-card{padding:1.1rem}
+  .chart-box{height:240px}
+  .chart-box.recovery{height:220px}
+}
+@media(prefers-reduced-motion:reduce){
+  .svg-line,.scroll-hint{animation:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#top" class="nav-brand">
+      <img src="images/logo.png" alt="Logo CTUT" data-fallback="hide">
+      <span>Trường ĐH Kỹ thuật – Công nghệ Cần Thơ</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#gioi-thieu">Tổng quan</a>
+      <a href="#phan-cung">Phần cứng</a>
+      <a href="#kien-truc">Kiến trúc</a>
+      <a href="#hinh-anh">Hình ảnh</a>
+      <a href="#ket-qua">Thực nghiệm</a>
+      <a href="#nhom">Thực hiện</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Chuyển giao diện sáng/tối">🌙</button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Mở menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content" data-aos="fade-up">
+    <div class="hero-badge">⚡ Đề tài · 2026</div>
+    <h1>Ứng dụng công nghệ IoT điều khiển, giám sát và cảnh báo lỗi động cơ điện không đồng bộ</h1>
+    <p class="hero-sub">Thiết kế Board Gateway STM32, node đo rung dùng STM32, Edge Server Raspberry Pi 4 (FastAPI, MariaDB) và truy cập từ xa an toàn qua Tailscale.</p>
+    <div class="hero-btns">
+      <a href="#kien-truc" class="btn btn-primary">Xem kiến trúc hệ thống</a>
+      <a href="#ket-qua" class="btn btn-outline">Số liệu thực nghiệm</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num"><span class="counting" data-target="2">0</span></span><span class="stat-label">Bo mạch PCB tự thiết kế</span></div>
+      <div class="stat-item"><span class="stat-num"><span class="counting" data-target="8">0</span></span><span class="stat-label">Đồng hồ giám sát</span></div>
+      <div class="stat-item"><span class="stat-num"><span class="counting" data-target="6">0</span></span><span class="stat-label">RESTful API (FastAPI)</span></div>
+      <div class="stat-item"><span class="stat-num"><span class="counting" data-target="100">0</span>%</span><span class="stat-label">Phản hồi API (25/25)</span></div>
+    </div>
+  </div>
+  <div class="scroll-hint">▼ Cuộn xuống</div>
+</section>
+
+<main>
+<section id="gioi-thieu">
+  <div class="container">
+    <div class="sec-head" data-aos="fade-up">
+      <div class="tag">TỔNG QUAN</div>
+      <h2>Giới thiệu đề tài</h2>
+      <p>Kiến trúc IoT công nghiệp 4 tầng: từ cảm biến hiện trường cách ly đến giao diện Web giám sát từ xa</p>
+    </div>
+    <div class="intro-grid" data-aos="fade-up" data-aos-delay="60">
+      <div class="card">
+        <div class="intro-text">
+          <p>Đề tài xây dựng hoàn chỉnh mô hình <strong>IoT công nghiệp</strong> phục vụ giám sát thông số vận hành (điện áp, dòng điện, công suất, tần số, tốc độ quay, nhiệt độ động cơ <strong>PT100</strong>, độ rung <strong>RMS/Peak</strong>), cảnh báo bất thường và điều khiển động cơ không đồng bộ 3 pha qua biến tần <strong>LS LSLV0040G100-4EONN</strong>.</p>
+          <p>Hệ thống tách biệt tầng thu thập và điều khiển hiện trường (<strong>STM32F401RET6</strong>, <strong>STM32F030C8T6</strong>, <strong>Selec MFM384</strong>, bus <strong>RS-485/Modbus RTU</strong> cách ly) với tầng xử lý biên trên <strong>Raspberry Pi 4</strong> (dịch vụ TCP Bridge, <strong>MariaDB</strong>, <strong>FastAPI</strong>) và giao diện Web SPA truy cập từ xa qua <strong>Tailscale Funnel</strong>.</p>
+          <div class="hl">
+            <strong>Điểm nhấn kỹ thuật:</strong> Hệ thống tích hợp kiểm tra liên động tại Gateway (kiểm tra cờ an toàn cục bộ, bit lỗi, đọc lại xác nhận trạng thái<code>0x000E / 0x000A</code>), tự phục hồi TCP sau mất cáp và bảo vệ đa ngưỡng trên Edge Server (<code>WARNING / TRIP</code>, <code>Debounce = 3 mẫu</code>, <code>Hysteresis</code>, chốt lỗi). Cơ chế chẩn đoán hiện ở mức <strong>đánh giá sơ bộ theo ngưỡng cài đặt</strong>, chưa phân tích phổ sâu để xác định chính xác nguyên nhân gốc rễ sự cố.
+          </div>
+        </div>
+      </div>
+      <div class="card qr-card">
+        <img src="images/qr-kltn.png" alt="Mã QR website KLTN" data-fallback="qr">
+        <h3>Quét mã QR</h3>
+        <p style="opacity:.9;font-size:.88rem">Truy cập Web Dashboard đề tài</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <section id="phan-cung" class="sec-alt">
+    <div class="container">
+      <div class="sec-head" data-aos="fade-up">
+        <div class="tag">THIẾT KẾ PHẦN CỨNG</div>
+        <h2>2 Bo mạch PCB 2 lớp tự thiết kế</h2>
+        <p>Phân vùng rõ nguồn, analog cách ly, xử lý trung tâm và truyền thông vi sai</p>
+      </div>
+      <div class="hw-grid" data-aos="fade-up" data-aos-delay="60">
+        <div class="card hw-card">
+          <span class="hw-badge">BOARD CHÍNH · 157,8 × 132,9 mm</span>
+          <h3>Gateway Trung tâm (STM32 + W5500)</h3>
+          <ul class="hw-list">
+            <li><strong>Nguồn &amp; ổn áp:</strong> Đầu vào 24 V DC qua module cách ly <code>URB2405YMD-20WR3</code> sang 5 V cách ly; phân nhánh ổn áp 3,3 V độc lập (<code>AMS1117</code>) cho MCU, <code>CH340G</code> và <code>W5500</code> để giảm sụt áp xuyên kênh và phân tán nhiệt.</li>
+            <li><strong>Analog cách ly:</strong> Cụm <code>LMV358</code>, <code>ADS1115</code> (16-bit) và cách ly I2C <code>ISO1540</code>.</li>
+            <li><strong>Xử lý &amp; lưu giờ:</strong> Vi điều khiển <code>STM32F401</code> kết hợp RTC <code>DS3231</code> giữ mốc thời gian cục bộ.</li>
+            <li><strong>Truyền thông công nghiệp:</strong> Ethernet <code>W5500</code> (TCP Client), RS-485 cách ly <code>TD301D485H-A</code> (Modbus RTU) và đi cặp vi sai song song, gọn gàng.</li>
+          </ul>
+        </div>
+        <div class="card hw-card">
+          <span class="hw-badge">BOARD PHỤ · 73,8 × 49,15 mm</span>
+          <h3>Node Cảm biến Đo rung (≈ 1/6 diện tích board chính)</h3>
+          <ul class="hw-list">
+            <li><strong>Thu thập tại chỗ:</strong> Đặt gần động cơ dùng <code>STM32F030C8T6</code> gắn module gia tốc <code>ADXL345</code>, tránh kéo dây tín hiệu <code>SPI/I2C</code> dài nhạy nhiễu gần biến tần.</li>
+            <li><strong>Nguồn cục bộ:</strong> Diode chống ngược <code>SS14</code>, ổn áp <code>AMS1117-3.3</code>, có sẵn header mở rộng và cổng nạp <code>ST-Link SWD</code>.</li>
+            <li><strong>RS-485 tự đổi hướng:</strong> Transceiver <code>MAX3485</code> kết hợp <code>74HC14D</code> tự chuyển thu/phát theo <code>TXD</code>, kèm cầu chì tự phục hồi, diode <code>TVS</code> và trở đầu cuối <code>120 Ω</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kien-truc">
+    <div class="container">
+      <div class="sec-head" data-aos="fade-up">
+        <div class="tag">KIẾN TRÚC HỆ THỐNG</div>
+        <h2>Luồng dữ liệu &amp; giao thức truyền thông</h2>
+        <p>Tách biệt Modbus RTU hiện trường với luồng JSON / ASCII trên nền TCP</p>
+      </div>
+      <div class="arch-wrap" data-aos="fade-up" data-aos-delay="60">
+<svg class="iot-svg" viewBox="0 0 1328 492" role="img" aria-label="Sơ đồ kiến trúc Industrial IoT">
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" class="svg-arrow-fill"/>
+    </marker>
+    <marker id="arrowBus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" class="svg-bus-arrow"/>
+    </marker>
+    <marker id="arrowAna" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" class="svg-ana-arrow"/>
+    </marker>
+  </defs>
+
+  <!-- Trục bus RS-485 dùng chung (A+/B-, bán song công, 19.200 bps 8-N-1) -->
+  <rect x="16" y="10" width="290" height="26" rx="13" class="bus-pill"/>
+  <text x="161" y="27" class="bus-pill-text">Modbus RTU (19.200 bps)</text>
+  <line x1="288" y1="36" x2="288" y2="298" class="svg-bus"/>
+
+  <!-- LS G100 (ID 3) <-> Bus RS-485 (FC03 đọc / FC06 ghi) -->
+  <path d="M226 86 L280 86" class="svg-bus-tap" marker-end="url(#arrowBus)"/>
+  <path d="M284 102 L230 102" class="svg-bus-tap" marker-end="url(#arrowBus)"/>
+  <text x="256" y="76" class="svg-label-sm">FC03/06</text>
+  <text x="256" y="120" class="svg-label-sm">Đọc/Ghi</text>
+  <circle cx="288" cy="94" r="4.5" class="bus-dot"/>
+
+  <!-- MFM384 (ID 2) -> Bus RS-485 (FC04 chỉ đọc) -->
+  <path d="M226 196 L280 196" class="svg-bus-tap" marker-end="url(#arrowBus)"/>
+  <text x="256" y="185" class="svg-label-sm">FC04</text>
+  <text x="256" y="213" class="svg-label-sm">Chỉ đọc</text>
+  <circle cx="288" cy="196" r="4.5" class="bus-dot"/>
+
+  <!-- Board phụ đo rung (ID 1) -> Bus RS-485 (FC03 chỉ đọc) -->
+  <path d="M226 298 L280 298" class="svg-bus-tap" marker-end="url(#arrowBus)"/>
+  <text x="256" y="287" class="svg-label-sm">FC03</text>
+  <text x="256" y="315" class="svg-label-sm">Chỉ đọc</text>
+  <circle cx="288" cy="298" r="4.5" class="bus-dot"/>
+
+  <!-- Bus RS-485 <-> Gateway STM32 (Master: TD301D485H-A) -->
+  <path d="M292 187 L355 187" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <path d="M358 205 L295 205" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <text x="325" y="177" class="svg-label-sm">RS485</text>
+  <text x="325" y="222" class="svg-label-sm">Master</text>
+
+  <!-- PT100 (4-20 mA, nét liền analog) -> Analog cách ly (PCB) -->
+  <path d="M226 425 L329 425" class="svg-ana-line" marker-end="url(#arrowAna)"/>
+  <text x="279" y="412" class="svg-label">4–20 mA</text>
+  <text x="279" y="444" class="svg-label-sm">shunt 100 Ω</text>
+
+  <!-- Analog cách ly (PCB) -> Gateway STM32 qua ISO1540 (I2C cách ly) -->
+  <path d="M445 386 L445 249" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <line x1="427" y1="317" x2="461" y2="317" class="svg-iso-bar"/>
+  <text x="468" y="320" class="svg-label ta-start">I²C cách ly (ISO1540)</text>
+
+
+  <!-- An toàn 3 lớp -> Gateway -->
+  <path d="M445 102 L445 143" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <text x="457" y="128" class="svg-label ta-start">Kiểm soát ghi</text>
+
+  <!-- Gateway <-> Edge Server -->
+  <path d="M532 187 L635 187" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <path d="M638 205 L535 205" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <text x="585" y="176" class="svg-label">TCP: JSON \n</text>
+  <text x="585" y="224" class="svg-label">ASCII MBW:...</text>
+
+  <!-- Edge Server <-> Tailscale -->
+  <path d="M846 187 L947 187" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <path d="M950 205 L849 205" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <text x="898" y="176" class="svg-label">WireGuard</text>
+  <text x="898" y="224" class="svg-label">Funnel / Mesh</text>
+
+  <!-- Tailscale <-> Web SPA -->
+  <path d="M1106 187 L1185 187" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <path d="M1188 205 L1109 205" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <text x="1147" y="176" class="svg-label">HTTPS 443</text>
+  <text x="1147" y="224" class="svg-label">Web UI</text>
+
+  <!-- Edge Server <-> MariaDB -->
+  <path d="M732 246 L732 297" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <path d="M752 300 L752 249" class="svg-line" marker-end="url(#arrowBlue)"/>
+  <text x="764" y="277" class="svg-label ta-start">Truy vấn SQL</text>
+
+  <!-- Cột thiết bị hiện trường -->
+  <g class="node n-vfd">
+    <rect x="16" y="56" width="210" height="76" rx="16"/>
+    <text x="121" y="88">Biến tần &amp; Motor</text>
+    <text x="121" y="111" class="sub">LS G100 · ID 3 · 3 pha</text>
+  </g>
+
+  <g class="node n-mfm">
+    <rect x="16" y="158" width="210" height="76" rx="16"/>
+    <text x="121" y="190">Đồng hồ MFM384</text>
+    <text x="121" y="213" class="sub">ID 2 · U, I, P, cosφ, f, kWh</text>
+  </g>
+
+  <g class="node n-sub">
+    <rect x="16" y="260" width="210" height="76" rx="16"/>
+    <text x="121" y="292">Board phụ đo rung</text>
+    <text x="121" y="315" class="sub">STM32F030 · ADXL345 · ID 1</text>
+  </g>
+
+  <g class="node n-pt100">
+    <rect x="16" y="386" width="210" height="78" rx="16"/>
+    <text x="121" y="419">Cảm biến PT100</text>
+    <text x="121" y="442" class="sub">Bộ chuyển đổi 4–20 mA</text>
+  </g>
+
+  <!-- Khối Analog cách ly trên board Gateway -->
+  <g class="node n-ana">
+    <rect x="333" y="386" width="224" height="78" rx="16"/>
+    <text x="445" y="419">Analog cách ly (PCB)</text>
+    <text x="445" y="442" class="sub">LMV358 · ADS1115 (16-bit)</text>
+  </g>
+
+  <!-- Hàng trên -->
+  <g class="node n-sec">
+    <rect x="319" y="32" width="252" height="70" rx="14"/>
+    <text x="445" y="62">An toàn 3 lớp (Firmware)</text>
+    <text x="445" y="85" class="sub">WriteAllowed · Valid · Read-back</text>
+  </g>
+
+  <!-- Hàng giữa -->
+  <g class="node n-gw">
+    <rect x="358" y="146" width="174" height="100" rx="16"/>
+    <text x="445" y="190">Gateway STM32</text>
+    <text x="445" y="213" class="sub">STM32F401RET6</text>
+  </g>
+
+  <g class="node n-pi">
+    <rect x="638" y="146" width="208" height="100" rx="16"/>
+    <text x="742" y="190">Edge Server (Pi 4)</text>
+    <text x="742" y="213" class="sub">tcp_bridge, FastAPI (8000)</text>
+  </g>
+
+  <g class="node n-ts">
+    <rect x="950" y="146" width="156" height="100" rx="16"/>
+    <text x="1028" y="190">Tailscale</text>
+    <text x="1028" y="213" class="sub">Funnel, Mesh</text>
+  </g>
+
+  <g class="node n-web">
+    <rect x="1188" y="146" width="124" height="100" rx="16"/>
+    <text x="1250" y="190">Web</text>
+    <text x="1250" y="213" class="sub">8 Gauge, RBAC</text>
+  </g>
+
+  <!-- Hàng dưới -->
+  <g class="node n-db">
+    <rect x="638" y="300" width="208" height="78" rx="14"/>
+    <text x="742" y="333">MariaDB (motor_iot)</text>
+    <text x="742" y="356" class="sub">6 bảng dữ liệu · B-Tree</text>
+  </g>
+</svg>
+
+
+      </div>
+      <p class="arch-scroll-hint">↔ Vuốt ngang để xem toàn bộ sơ đồ</p>
+
+<div class="obj-grid" data-aos="fade-up" data-aos-delay="90">
+  <div class="card obj">
+    <div class="obj-icon">🛡️</div>
+    <div>
+      <h4>Liên động an toàn &amp; xác nhận vòng kín</h4>
+      <p>Trước khi cho chạy (<code>0x0002/0x0004</code>), Gateway kiểm tra cờ an toàn cục bộ và bit lỗi <code>0x000E</code>; sau khi ghi, đọc lại <code>0x000E / 0x000A</code> để xác nhận phần cứng thực sự đáp ứng (API chờ xác nhận rồi mới trả <code>200 OK</code>).</p>
+    </div>
+  </div>
+  <div class="card obj">
+    <div class="obj-icon">🔁</div>
+    <div>
+      <h4>Tự phục hồi TCP không chặn</h4>
+      <p>W5500 dùng Keep-Alive , tự chuyển <code>phase 62 → 33</code>, đặt lại bộ đệm phát và xoay cổng nguồn <code>50000–60000</code> để tránh kẹt <code>TIME_WAIT</code> khi rút cáp hoặc khởi động lại server.</p>
+    </div>
+  </div>
+  <div class="card obj">
+    <div class="obj-icon">🗄️</div>
+    <div>
+      <h4>Edge Server đa tiến trình</h4>
+      <p>Raspberry Pi 4 (4 GB, OS 64-bit) chạy dịch vụ <code>systemd</code> (<code>motor-edge.service</code>), tách tiến trình TCP Bridge (cổng <code>5000</code>), <code>MariaDB</code> (CSDL <code>motor_iot</code>, 6 bảng cốt lõi) và 6 RESTful API <code>FastAPI</code> (cổng <code>8000</code>).</p>
+    </div>
+  </div>
+  <div class="card obj">
+    <div class="obj-icon">🌐</div>
+    <div>
+      <h4>Tailscale Funnel &amp; phân quyền</h4>
+      <p><code>Tailscale Funnel</code> chuyển tiếp HTTPS 443 qua Funnel server không cần mở port router (khắc phục NAT/CGNAT); quản trị <code>SSH</code> tách riêng qua Tailnet và xác thực tài khoản qua bảng <code>users</code>.</p>
+    </div>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section id="hinh-anh" class="sec-alt">
+    <div class="container">
+      <div class="sec-head" data-aos="fade-up">
+        <div class="tag">HÌNH ẢNH</div>
+        <h2>Phần cứng thực tế &amp; Giao diện Web</h2>
+        <p>Nhấn vào từng ảnh để phóng to</p>
+      </div>
+      <div class="gallery" data-aos="fade-up">
+        <figure class="gal-item" tabindex="0" role="button" onclick="openLightbox(this)">
+          <div class="gal-media"><img src="images/Hinh_anhPCB.png" alt="Board chính Gateway STM32 + W5500 (157,8 × 132,9 mm)" loading="lazy" data-fallback="gal"></div>
+          <figcaption class="gal-cap">Board chính Gateway (157,8 × 132,9 mm)</figcaption>
+        </figure>
+        <figure class="gal-item" tabindex="0" role="button" onclick="openLightbox(this)">
+          <div class="gal-media"><img src="images/Hinh_anhPCB_STMSUB.png" alt="Board phụ đo rung STM32F030 + ADXL345 (73,8 × 49,15 mm)" loading="lazy" data-fallback="gal"></div>
+          <figcaption class="gal-cap">Board phụ đo rung (73,8 × 49,15 mm)</figcaption>
+        </figure>
+        <figure class="gal-item" tabindex="0" role="button" onclick="openLightbox(this)">
+          <div class="gal-media"><img src="images/tu-dien.jpg" alt="Mô hình tủ điện và biến tần LS G100" loading="lazy" data-fallback="gal"></div>
+          <figcaption class="gal-cap">Mô hình thực nghiệm &amp; biến tần</figcaption>
+        </figure>
+        <figure class="gal-item contain" tabindex="0" role="button" onclick="openLightbox(this)">
+          <div class="gal-media"><img src="images/dashboard-overview.jpg" alt="Giao diện Web: Tổng quan &amp; Drive Control" loading="lazy" data-fallback="gal"></div>
+          <figcaption class="gal-cap">Dashboard: Tổng quan &amp; Drive Control</figcaption>
+        </figure>
+        <figure class="gal-item contain" tabindex="0" role="button" onclick="openLightbox(this)">
+          <div class="gal-media"><img src="images/dashboard-gauges.jpg" alt="Giao diện Web: 8 đồng hồ giám sát &amp; trạng thái kết nối" loading="lazy" data-fallback="gal"></div>
+          <figcaption class="gal-cap">8 Gauge thời gian thực &amp; trạng thái</figcaption>
+        </figure>
+        <figure class="gal-item contain" tabindex="0" role="button" onclick="openLightbox(this)">
+          <div class="gal-media"><img src="images/dashboard-thresholds.jpg" alt="Giao diện Web: Cấu hình 7 ngưỡng cảnh báo, Hysteresis &amp; Debounce" loading="lazy" data-fallback="gal"></div>
+          <figcaption class="gal-cap">Cấu hình 7 ngưỡng bảo vệ &amp; Debounce</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="ket-qua">
+  <div class="container">
+    <div class="sec-head" data-aos="fade-up">
+      <div class="tag">KẾT QUẢ THỰC NGHIỆM</div>
+      <h2>Đánh giá truyền thông, điều khiển &amp; bảo vệ đa ngưỡng</h2>
+      <p>Số liệu ghi nhận trực tiếp từ nhật ký <code>motor-edge.service</code>, cơ sở dữ liệu <code>motor_iot</code> và thử nghiệm trên mô hình</p>
+    </div>
+
+    <div class="kpi-grid" data-aos="fade-up">
+      <div class="kpi">
+        <div class="val">0%</div>
+        <div class="lbl">Lỗi CRC / Timeout RS-485</div>
+        <div class="sub">2.636 dòng log Modbus khi chạy thường</div>
+      </div>
+      <div class="kpi">
+        <div class="val">456/456</div>
+        <div class="lbl">Gói Ethernet W5500</div>
+        <div class="sub">73.619 B khớp hàng đợi · 8/8 lệnh (0 drop)</div>
+      </div>
+      <div class="kpi">
+        <div class="val">~35 s</div>
+        <div class="lbl">Tự bắt tay lại TCP</div>
+        <div class="sub">Gồm ~30 s rút cáp (37 s tới khi ghi DB)</div>
+      </div>
+      <div class="kpi">
+        <div class="val">20/20</div>
+        <div class="lbl">Điều khiển biến tần (100%)</div>
+        <div class="sub">TB 1.121,9 ms / Min 382,6 / Max 3.920,1 ms</div>
+      </div>
+    </div>
+
+    <div class="results-grid" data-aos="fade-up" data-aos-delay="60">
+      <div class="result">
+        <h4>🔌 Truyền thông &amp; tự phục hồi TCP</h4>
+        <p>Bus RS-485 (19.200 bps, 8-N-1, quét 9 khối thanh ghi/giây qua <code>TIM5</code>): trong hơn <strong>21.600</strong> bản ghi MariaDB chỉ có <strong>13</strong> mẫu <code>vfd_modbus_ok = 0</code> (~0,06%), đều phát sinh khi chủ động rút cáp thử mất kết nối. Bài thử rút cáp RJ45 30 s: ngắt lúc <strong>17:43:57</strong>, tự nối lại lúc <strong>17:44:32</strong> (35 s) và ghi lại DB lúc <strong>17:44:34</strong> (37 s).</p>
+      </div>
+      <div class="result">
+        <h4>⚡ Độ trễ API (LAN vs Tailscale Funnel)</h4>
+        <p>Thử <strong>N = 25</strong> yêu cầu <code>GET /telemetry/latest</code> (150 ms/lần, nhanh gấp ~7 lần chu kỳ hiển thị 1 Hz): thành công <strong>25/25 (100%)</strong> ở cả hai đường. Mạng LAN: min <strong>208,7 ms</strong>, TB:<strong>408,5 ms</strong>, max <strong>1.399,5 ms</strong> , Tailscale Funnel (qua máy chủ HTTPS): min <strong>236,2 ms</strong>, TB <strong>286,1 ms</strong>, max <strong>433,6 ms</strong>.</p>
+      </div>
+      <div class="result">
+        <h4>🚨 Auto-Trip, Debounce &amp; Crest Factor</h4>
+        <p>Áp dụng <code>Debounce = 3 mẫu</code> (1 Hz), <code>Hysteresis</code> và chốt lỗi trong bảng <code>vfd_protection_state</code>. Khi kích thích rung vượt ngưỡng (RMS 1 → <strong>11 mg</strong> &gt; 8 mg; Peak 4 → <strong>21 mg</strong> &gt; 18 mg) nâng tổng nhóm vi phạm lên <strong>4 nhóm</strong> (≥ 3), hệ thống tự phát <code>STOP</code> đưa dòng về 0 A sau <strong>4 s</strong>. Hệ số đỉnh <code>CF</code> giảm từ 4–5 (nền tĩnh) về <strong>~1,91</strong> khi rung tăng đều — lý do hệ thống ngắt theo cặp ngưỡng RMS/Peak thay vì CF độc lập.</p>
+      </div>
+    </div>
+
+    <div class="charts-grid" data-aos="fade-up" data-aos-delay="80">
+      <!-- Biểu đồ 1: Độ trễ API -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h4>Độ trễ API: LAN vs Tailscale Funnel</h4>
+            <p>Mẫu N = 25, nhịp gọi 150 ms/lần, 25/25 thành công (100%)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="latencyChart"></canvas>
+        </div>
+        <p class="chart-note">Đỉnh LAN 1.399,5 ms xảy ra cục bộ khi trùng chu kỳ ghi nền 1 Hz vào MariaDB, kéo trung bình LAN cao hơn Funnel dù mức tối thiểu LAN (208,7 ms) vẫn thấp hơn Funnel (236,2 ms).</p>
+      </div>
+
+      <!-- Biểu đồ 2: Tiến trình tự phục hồi TCP -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h4>Mốc tự phục hồi TCP khi rút cáp RJ45 30 s</h4>
+            <p>Nhật ký Edge Server (17:43:57 → 17:44:34 · tổng 37 s)</p>
+          </div>
+        </div>
+        <div class="chart-box recovery">
+          <canvas id="recoveryChart"></canvas>
+        </div>
+        <div class="recovery-steps">
+          <div class="rec-step"><strong>17:43:57</strong>Ngắt cáp (~30 s)</div>
+          <div class="rec-step"><strong>17:44:32</strong>Nối lại TCP (~5 s)</div>
+          <div class="rec-step"><strong>17:44:34</strong>Ghi lại DB (+2 s)</div>
+        </div>
+        <p class="chart-note">Khung tin cắt ngang do rút cáp bị bỏ qua an toàn; cổng nguồn tự xoay vòng (<code>50192 → 50193</code>) tránh xung đột <code>TIME_WAIT</code>.</p>
+      </div>
+    </div>
+
+    <!-- Đối chiếu ảnh chụp gốc 2 biểu đồ từ Web Dashboard -->
+    <div class="gallery" style="margin-top:1.4rem" data-aos="fade-up" data-aos-delay="100">
+      <figure class="gal-item contain" tabindex="0" role="button" onclick="openLightbox(this)">
+        <div class="gal-media"><img src="images/chart-measure.jpg" alt="Biểu đồ đo lường đa thông số trên Web Dashboard" loading="lazy" data-fallback="gal"></div>
+        <figcaption class="gal-cap">Biểu đồ đo lường đầu ra</figcaption>
+      </figure>
+      <figure class="gal-item contain" tabindex="0" role="button" onclick="openLightbox(this)">
+        <div class="gal-media"><img src="images/chart-vibration.jpg" alt="Biểu đồ lịch sử độ rung RMS và Peak trên Web Dashboard" loading="lazy" data-fallback="gal"></div>
+        <figcaption class="gal-cap">Lịch sử độ rung (RMS &amp; Peak)</figcaption>
+      </figure>
+    </div>
+
+    <!-- Bảng thực nghiệm 3 bậc tần số 30 phút (Bảng 3.7 trong KLTN) -->
+    <div class="table-wrap" data-aos="fade-up" data-aos-delay="90">
+      <table>
+        <tr>
+          <th colspan="4">Thực nghiệm chạy không tải liên tục 30 phút (1.800 mẫu 1 Hz)</th>
+        </tr>
+        <tr>
+          <th>Thông số giám sát</th>
+          <td><strong>30 Hz</strong> (phút 1–10)</td>
+          <td><strong>40 Hz</strong> (phút 10–20)</td>
+          <td><strong>50 Hz</strong> (phút 20–30)</td>
+        </tr>
+        <tr><th>Tốc độ quay trục (RPM)</th><td>900</td><td>1.200</td><td>1.500</td></tr>
+        <tr><th>Điện áp dây ngõ ra biến tần (V)</th><td>207</td><td>273</td><td>399</td></tr>
+        <tr><th>Dòng điện ra VFD / vào lưới MFM (A)</th><td>0,8 / 0,3</td><td>0,8 / 0,5</td><td>1,0 / 0,6</td></tr>
+        <tr><th>Điện áp DC Bus / áp lưới (V)</th><td>560 / 398</td><td>558 / 398</td><td>558 / 398</td></tr>
+        <tr><th>Nhiệt độ PT100 (°C)</th><td>31,8 °C</td><td>32,8 °C</td><td>34,0 °C</td></tr>
+        <tr><th>Rung RMS / Peak (mg)</th><td>5 / 9</td><td>6 / 10</td><td>11 / 19</td></tr>
+      </table>
+    </div>
+
+    <!-- Bảng thông số kỹ thuật & hiệu năng tổng hợp -->
+    <div class="table-wrap" data-aos="fade-up" data-aos-delay="100">
+      <table>
+        <tr><th>Board chính Gateway</th><td>157,8 x 132,9 mm: <code>STM32F401RET6</code>, <code>W5500</code>, <code>TD301D485H-A</code>, <code>LMV358</code>, <code>ADS1115</code>, <code>ISO1540</code>, <code>DS3231</code>, <code>CH340G</code></td></tr>
+        <tr><th>Board phụ đo rung</th><td>73,8 x 49,15 mm: <code>STM32F030C8T6</code>, <code>ADXL345</code>, <code>MAX3485ESA+T</code> + <code>74HC14D</code>, <code>SMBJ15CA</code>
+        </td></tr>
+        <tr><th>Giao tiếp 2 tầng</th><td>Hiện trường: Modbus RTU (19.200 bps, 8-N-1) · Gateway ↔ Pi 4: JSON (1 Hz) &amp; ASCII <code>MBW:&lt;slave&gt;:&lt;addr&gt;:&lt;qty&gt;:&lt;val&gt;\n</code> qua TCP cổng 5000</td></tr>
+        <tr><th>Điều khiển từ xa</th><td>20/20 thành công (100%) Min <strong>382,6 ms</strong>, TB <strong>1.121,9 ms</strong>, Max <strong>3.920,1 ms</strong> (chờ xác nhận vòng kín trên bus RS-485)</td></tr>
+        <tr><th>Edge Server &amp; MariaDB</th><td>Raspberry Pi 4 Model B (4 GB, OS 64-bit), <code>motor-edge.service</code>, FastAPI + Uvicorn (6 API), CSDL <code>motor_iot</code> (6 bảng lõi: <code>motor_telemetry</code>, <code>alarm_thresholds</code>, <code>alarm_events</code>, <code>vfd_protection_logs</code>, <code>vfd_protection_state</code>, <code>users</code>)</td></tr>
+        <tr><th>Truy cập từ xa</th><td>Tailscale Funnel (HTTPS 443 server, không cần mở port router), SSH riêng tư qua Tailnet</td></tr>
+        <tr><th>Độ trễ API (N = 25, 150 ms)</th><td>LAN: 208,7 / 408,5 / 1.399,5 ms · Tailscale Funnel: 236,2 / 286,1 / 433,6 ms (25/25 đạt 100%)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+  <section id="nhom" class="sec-alt">
+    <div class="container">
+      <div class="sec-head" data-aos="fade-up">
+        <div class="tag">THỰC HIỆN ĐỀ TÀI</div>
+        <h2>Giảng viên hướng dẫn & sinh viên thực hiện</h2>
+      </div>
+      <div class="team-grid" data-aos="fade-up">
+        <div class="team-card">
+          <div class="avatar"><img src="images/HVT.png" alt="ThayThong" data-fallback="initials" data-initials="HS"></div>
+          <h4>ThS. Hồ Việt Thống</h4>
+          <div class="role">Giảng viên hướng dẫn</div>
+          <p>Khoa Điện – Điện tử</p>
+        </div>
+        <div class="team-card">
+          <div class="avatar"><img src="images/CNDD2211004.JPG" alt="Huỳnh Ngọc Sang" data-fallback="initials" data-initials="HS"></div>
+          <h4>Huỳnh Ngọc Sang</h4>
+          <div class="role">Chủ nhiệm đề tài</div>
+          <p>Sinh viên Khoa Điện – Điện tử</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="an-toan">
+    <div class="container">
+      <div class="warning" data-aos="fade-up">
+        <div style="font-size:1.5rem">⚡</div>
+        <div>
+          <h4>Cảnh báo an toàn điện &amp; cơ khí</h4>
+          <ul>
+            <li>Biến tần và động cơ làm việc với điện áp 3 pha nguy hiểm; tụ DC bus duy trì điện áp cao (~560 V DC) ngay cả sau khi ngắt nguồn.</li>
+            <li>Chờ xả tụ hoàn toàn trước khi kiểm tra đấu nối, tuyệt đối không thao tác chạm vào bo mạch khi đang cấp điện.</li>
+            <li>Giữ khoảng cách an toàn với trục động cơ quay và chỉ người được hướng dẫn mới vận hành thiết bị.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h3>Trường Đại học Kỹ thuật – Công nghệ Cần Thơ (CTUT)</h3>
+  <p>Khoa Điện – Điện tử · Khóa luận Tốt nghiệp</p>
+  <p>Năm thực hiện: <strong>2026</strong></p>
+  <div class="copy">© 2026 · Website giới thiệu Industrial IoT Motor</div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" onclick="if(event.target===this)closeLightbox()">
+  <button class="lightbox-close" type="button" onclick="closeLightbox()" aria-label="Đóng">×</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-cap" id="lightboxCap"></div>
+</div>
+
+<script>
+// Image fallbacks so missing assets never render ugly broken icons
+document.querySelectorAll('img[data-fallback]').forEach(img => {
+  img.addEventListener('error', () => {
+    const mode = img.dataset.fallback;
+    if (mode === 'hide') {
+      img.style.display = 'none';
+    } else if (mode === 'initials') {
+      const box = img.parentElement;
+      if (box) box.textContent = img.dataset.initials || 'SV';
+    } else if (mode === 'qr') {
+      const ph = document.createElement('div');
+      ph.className = 'qr-fallback';
+      ph.textContent = 'Chưa có ảnh images/qr-kltn.png';
+      img.replaceWith(ph);
+    } else if (mode === 'gal') {
+      const src = img.getAttribute('src') || '';
+      const ph = document.createElement('div');
+      ph.className = 'gal-missing';
+      ph.textContent = `Thiếu tệp ảnh: ${src}`;
+      img.replaceWith(ph);
+    }
+  }, { once: true });
+});
+
+// Safe localStorage helpers (won't throw in strict sandboxes)
+const safeGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+const themeBtn = document.getElementById('themeBtn');
+const root = document.documentElement;
+const saved = safeGet('theme');
+if (saved === 'dark' || saved === 'light') {
+  root.setAttribute('data-theme', saved);
+  themeBtn.textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+themeBtn.onclick = () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  safeSet('theme', next);
+  themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+};
+
+const navLinks = document.getElementById('navLinks');
+document.getElementById('menuBtn').onclick = () => navLinks.classList.toggle('open');
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+const secs = document.querySelectorAll('section[id]');
+const navs = document.querySelectorAll('.nav-links a');
+const onScroll = () => {
+  let cur = '';
+  secs.forEach(s => { if (scrollY >= s.offsetTop - 110) cur = s.id; });
+  navs.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+};
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// Hero counters
+function animateCounters() {
+  document.querySelectorAll('.counting').forEach(el => {
+    const target = +el.dataset.target;
+    const dur = 1000;
+    const start = performance.now();
+    (function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      el.textContent = Math.floor(p * target);
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target;
+    })(start);
+  });
+}
+let counted = false;
+const hs = document.querySelector('.hero-stats');
+if (hs && 'IntersectionObserver' in window) {
+  new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !counted) { counted = true; animateCounters(); }
+  }, { threshold: 0.35 }).observe(hs);
+} else {
+  animateCounters();
+}
+
+// Lightbox with keyboard & scroll lock
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lightboxImg');
+const lbCap = document.getElementById('lightboxCap');
+function openLightbox(el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  lbImg.src = img.src;
+  lbImg.alt = img.alt;
+  lbCap.textContent = img.alt;
+  lb.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lb.classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.gal-item').forEach(item => {
+  item.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openLightbox(item);
+    }
+  });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// Defer-loaded libraries (AOS + Chart.js)
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof AOS !== 'undefined') {
+    AOS.init({ duration: 650, once: true, offset: 40 });
+  } else {
+    document.querySelectorAll('[data-aos]').forEach(el => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+  }
+
+  const emptyEl = document.getElementById('teleEmpty');
+  const statusEl = document.getElementById('teleStatus');
+  const subEl = document.getElementById('teleSub');
+  const fieldSel = document.getElementById('teleField');
+  const speedSel = document.getElementById('teleSpeed');
+  const playBtn = document.getElementById('telePlay');
+  const showAllBtn = document.getElementById('teleShowAll');
+
+  const disableTeleControls = () => {
+    playBtn.disabled = true;
+    showAllBtn.disabled = true;
+    fieldSel.disabled = true;
+    speedSel.disabled = true;
+  };
+
+  if (typeof Chart === 'undefined') {
+    if (emptyEl) emptyEl.textContent = 'Không tải được thư viện Chart.js (kiểm tra kết nối Internet).';
+    disableTeleControls();
+    return;
+  }
+
+  const getPalette = () => {
+    const dark = root.getAttribute('data-theme') === 'dark';
+    return {
+      text: dark ? '#cbd5e1' : '#334155',
+      grid: dark ? 'rgba(148,163,184,0.18)' : 'rgba(100,116,139,0.16)'
+    };
+  };
+
+  let pal = getPalette();
+
+  // 1) Biểu đồ độ trễ API (số liệu đo thực tế N = 25)
+  const latencyChart = new Chart(document.getElementById('latencyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Thấp nhất (Min)', 'Trung bình (Avg)', 'Cao nhất (Max)'],
+      datasets: [
+        {
+          label: 'Mạng LAN (ms)',
+          data: [208.7, 408.5, 1399.5],
+          backgroundColor: 'rgba(10, 77, 140, 0.85)',
+          borderRadius: 6
+        },
+        {
+          label: 'Tailscale Funnel (ms)',
+          data: [236.2, 286.1, 433.6],
+          backgroundColor: 'rgba(0, 168, 232, 0.85)',
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: pal.text } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('vi-VN')} ms`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: pal.text }, grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { color: pal.text, callback: v => v + ' ms' },
+          grid: { color: pal.grid }
+        }
+      }
+    }
+  });
+
+  // 2) Biểu đồ tiến trình tự phục hồi TCP
+  const recoveryChart = new Chart(document.getElementById('recoveryChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Tổng 37 s'],
+      datasets: [
+        { label: 'Rút cáp RJ45 (~30 s)', data: [30], backgroundColor: '#f59e0b', borderRadius: 4 },
+        { label: 'Tự bắt tay lại TCP (~5 s)', data: [5], backgroundColor: '#0284c7', borderRadius: 4 },
+        { label: 'Ghi bản tin vào DB (2 s)', data: [2], backgroundColor: '#16a34a', borderRadius: 4 }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: pal.text, boxWidth: 12, padding: 12 } },
+        tooltip: {
+          callbacks: { label: ctx => `${ctx.dataset.label}` }
+        }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          max: 40,
+          ticks: { color: pal.text, stepSize: 10, callback: v => v + ' s' },
+          grid: { color: pal.grid }
+        },
+        y: { stacked: true, ticks: { color: pal.text }, grid: { display: false } }
+      }
+    }
+  });
+
+  // 3) Biểu đồ phát lại CSV xuất thật từ MariaDB
+  let teleChart = null;
+  let allLabels = [];
+  let fullLabels = [];
+  let colMeta = [];
+  let seriesByIdx = {};
+  let reversedNotice = '';
+  let idx = 0;
+  let timer = null;
+
+  function parseCSV(text) {
+    const clean = text.replace(/^\uFEFF/, '');
+    const lines = clean.trim().split(/\r?\n/).filter(l => l.trim() !== '');
+    if (lines.length < 2) return null;
+    const head = lines[0];
+    const sep = head.includes(';') && !head.includes(',') ? ';'
+              : head.includes('\t') && !head.includes(',') ? '\t'
+              : ',';
+    const splitLine = line => {
+      const out = [];
+      let cur = '', q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === sep && !q) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    };
+    return { headers: splitLine(head), rows: lines.slice(1).map(splitLine), sep };
+  }
+
+  function parseNumeric(raw, sep) {
+    if (!raw || /^null$/i.test(raw)) return null;
+    const v = sep === ';' ? raw.replace(',', '.') : raw;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function stopPlayback() {
+    if (timer) { clearInterval(timer); timer = null; }
+    playBtn.textContent = '▶ Phát lại';
+  }
+
+  function getStatsText(arr) {
+    const vals = arr.filter(v => Number.isFinite(v));
+    if (!vals.length) return '';
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const fmt = x => x.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+    return ` · Min ${fmt(min)} | TB ${fmt(avg)} | Max ${fmt(max)}`;
+  }
+
+  function renderSlice(count) {
+    if (!teleChart) return;
+    const selected = colMeta[Number(fieldSel.value)];
+    if (!selected) return;
+    const slice = (seriesByIdx[selected.colIdx] || []).slice(0, count);
+    teleChart.data.labels = allLabels.slice(0, count);
+    teleChart.data.datasets[0].label = selected.label;
+    teleChart.data.datasets[0].data = slice;
+    teleChart.update('none');
+    const lastTime = count > 0 ? fullLabels[count - 1] : '—';
+    statusEl.textContent = `Hiển thị ${count}/${allLabels.length} mẫu thực nghiệm · Mốc hiện tại: ${lastTime}${getStatsText(slice)}${reversedNotice}`;
+  }
+
+  function buildTeleChart(metaPos) {
+    const selected = colMeta[Number(metaPos)];
+    if (!selected) return;
+    const full = seriesByIdx[selected.colIdx] || [];
+    const finite = full.filter(v => Number.isFinite(v));
+    const minV = finite.length ? Math.min(...finite) : 0;
+    const maxV = finite.length ? Math.max(...finite) : 10;
+    const pad = (maxV - minV) * 0.12 || 1;
+    if (teleChart) teleChart.destroy();
+    pal = getPalette();
+    teleChart = new Chart(document.getElementById('telemetryChart'), {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: selected.label,
+          data: [],
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(2,132,199,0.14)',
+          borderWidth: 2,
+          pointRadius: allLabels.length > 80 ? 0 : 2.5,
+          tension: 0.25,
+          fill: true,
+          spanGaps: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: pal.text } },
+          tooltip: {
+            callbacks: {
+              title: items => (items.length ? fullLabels[items[0].dataIndex] || items[0].label : ''),
+              label: ctx => `${ctx.dataset.label}: ${Number.isFinite(ctx.parsed.y) ? ctx.parsed.y.toLocaleString('vi-VN', { maximumFractionDigits: 3 }) : '—'}`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: pal.text, maxTicksLimit: 10 }, grid: { color: pal.grid } },
+          y: {
+            suggestedMin: minV - pad,
+            suggestedMax: maxV + pad,
+            ticks: { color: pal.text },
+            grid: { color: pal.grid }
+          }
+        }
+      }
+    });
+    idx = allLabels.length;
+    renderSlice(idx);
+  }
+
+  function startPlayback() {
+    if (!teleChart || allLabels.length === 0) return;
+    if (timer) { stopPlayback(); return; }
+    if (idx >= allLabels.length) idx = 0;
+    playBtn.textContent = '⏸ Tạm dừng';
+    timer = setInterval(() => {
+      idx++;
+      renderSlice(idx);
+      if (idx >= allLabels.length) stopPlayback();
+    }, Number(speedSel.value));
+  }
+
+  playBtn.onclick = startPlayback;
+  showAllBtn.onclick = () => { stopPlayback(); idx = allLabels.length; renderSlice(idx); };
+  fieldSel.onchange = () => { stopPlayback(); buildTeleChart(fieldSel.value); };
+  speedSel.onchange = () => { if (timer) { stopPlayback(); startPlayback(); } };
+
+  fetch('data/telemetry.csv', { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(txt => {
+      const parsed = parseCSV(txt);
+      if (!parsed) throw new Error('CSV rỗng');
+      let { headers, rows, sep } = parsed;
+      const foundTime = headers.findIndex(h => /time|ts|date|created|ngay|gio/i.test(h));
+      const tIdx = Math.max(0, foundTime);
+
+      // Auto-reverse if full ISO timestamps were exported DESC (e.g. ORDER BY id DESC)
+      if (rows.length >= 2) {
+        const firstT = Date.parse((rows[0][tIdx] || '').replace(' ', 'T'));
+        const lastT = Date.parse((rows[rows.length - 1][tIdx] || '').replace(' ', 'T'));
+        if (Number.isFinite(firstT) && Number.isFinite(lastT) && firstT > lastT) {
+          rows = rows.slice().reverse();
+          reversedNotice = ' (đã tự đảo chiều thời gian tăng dần)';
+        }
+      }
+
+      fullLabels = rows.map(r => (r[tIdx] || '').trim());
+      allLabels = fullLabels.map(s => {
+        const m = s.match(/(\d{2}:\d{2}:\d{2})/);
+        return m ? m[1] : s;
+      });
+
+      colMeta = [];
+      seriesByIdx = {};
+      headers.forEach((h, i) => {
+        if (i === tIdx || /^id$|_id$|device/i.test(h)) return;
+        const vals = rows.map(r => parseNumeric((r[i] || '').trim(), sep));
+        if (vals.some(v => v !== null)) {
+          colMeta.push({ label: h || `Cột ${i + 1}`, colIdx: i });
+          seriesByIdx[i] = vals;
+        }
+      });
+
+      if (!colMeta.length) throw new Error('Không tìm thấy cột số');
+
+      fieldSel.innerHTML = '';
+      colMeta.forEach((c, pos) => {
+        const opt = document.createElement('option');
+        opt.value = String(pos);
+        opt.textContent = c.label;
+        fieldSel.appendChild(opt);
+      });
+
+      if (subEl && fullLabels.length >= 2) {
+        subEl.textContent = `${rows.length} mẫu thực nghiệm từ data/telemetry.csv (${fullLabels[0]} → ${fullLabels[fullLabels.length - 1]})`;
+      }
+      emptyEl.style.display = 'none';
+      buildTeleChart(0);
+    })
+    .catch(() => {
+      emptyEl.innerHTML = 'Chưa có tệp <code>data/telemetry.csv</code> (hoặc đang mở trực tiếp bằng <code>file://</code>).<br>Xuất một đợt chạy thực tế từ MariaDB vào <code>data/telemetry.csv</code> rồi mở qua GitHub Pages hoặc <code>python -m http.server</code>.';
+      disableTeleControls();
+    });
+
+  // Tự đổi màu chữ/lưới khi bật Dark Mode
+  new MutationObserver(() => {
+    pal = getPalette();
+    [latencyChart, recoveryChart, teleChart].filter(Boolean).forEach(ch => {
+      if (ch.options.plugins?.legend?.labels) ch.options.plugins.legend.labels.color = pal.text;
+      ['x', 'y'].forEach(ax => {
+        if (ch.options.scales?.[ax]?.ticks) ch.options.scales[ax].ticks.color = pal.text;
+        if (ch.options.scales?.[ax]?.grid && ch.options.scales[ax].grid.display !== false) {
+          ch.options.scales[ax].grid.color = pal.grid;
+        }
+      });
+      ch.update('none');
+    });
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+});
+</script>
+
+</body>
+</html>
